@@ -1,0 +1,13 @@
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  background: #ffffff22;
+  border-color: #ffffff66;
+  color: var(--on-red);
+}
+.theme-toggle svg {
+  width: 22px;
+  height: 22px;
+}

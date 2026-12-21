@@ -1,0 +1,48 @@
+/*
+ * Design tokens.
+ * VOICE: warm coach, never scolding; celebrates small wins, numbers kept clear.
+ * COLOUR: pomegranate red lead, olive-leaf green for good choices, saffron for limits.
+ * TYPE: Secular One for titles, Heebo for text.
+ */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#ffffff, #15100f);
+  --panel: light-dark(#fbf3f1, #221a18);
+  --ink: light-dark(#221816, #f6ecea);
+  --mute: light-dark(#6d5e5a, #b9a8a4);
+  --line: light-dark(#ecdcd8, #3a2d2a);
+
+  --red: light-dark(#b81f36, #ef5a6f); /* pomegranate */
+  --green: light-dark(#3d7a3a, #7fc078); /* olive leaf */
+  --saf: light-dark(#c98400, #f5b93a); /* saffron */
+  --blue: light-dark(#4b6fae, #8aa8e0);
+  --plum: light-dark(#8a4fa8, #c493de);
+
+  --plate: light-dark(#f4ebe8, #2b2220);
+  --gbg: light-dark(#eaf4e8, #1c2a1b);
+  --sbg: light-dark(#fdf3dc, #2e2410);
+  --rbg: light-dark(#fbe6e9, #3a1a1f);
+
+  /* Text on a solid red surface (header, primary buttons) */
+  --on-red: #ffffff;
+  --red-solid: #b81f36;
+
+  --font-title: 'Secular One', 'Heebo', system-ui, sans-serif;
+  --font-body: 'Heebo', system-ui, sans-serif;
+
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --radius-l: 18px;
+  --tap: 44px; /* minimum touch target */
+  --shadow: 0 6px 24px #0002;
+  --page-max: 1180px;
+  --pad-inline: max(5vw, 16px);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

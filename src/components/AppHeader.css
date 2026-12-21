@@ -1,0 +1,12 @@
+.app-header {
+  background: var(--red-solid);
+  color: var(--on-red);
+  padding-block: 18px;
+}
+.app-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
