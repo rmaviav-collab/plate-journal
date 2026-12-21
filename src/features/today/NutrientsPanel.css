@@ -1,0 +1,48 @@
+.nutrients {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+}
+@media (max-width: 760px) {
+  .nutrients {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.nutrients h3 small {
+  font-weight: 400;
+  color: var(--mute);
+  font-size: 14px;
+}
+.nutrient-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px 22px;
+}
+.nutrient {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  font-size: 15px;
+}
+.nutrient__value {
+  white-space: nowrap;
+}
+.nutrient__bar {
+  grid-column: 1 / -1;
+  height: 10px;
+  background: var(--plate);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.nutrient__bar b {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--green);
+}
+.nutrient__bar b.limit {
+  background: var(--saf);
+}
+.nutrient__bar b.over {
+  background: var(--red);
+}

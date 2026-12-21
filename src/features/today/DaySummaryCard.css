@@ -1,0 +1,37 @@
+.summary {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.summary h3 {
+  font-size: 20px;
+  font-family: var(--font-title);
+  font-weight: 400;
+}
+.summary p {
+  margin: 0;
+  color: var(--mute);
+  font-size: 15px;
+}
+.summary h4 {
+  font-size: 15px;
+  margin: 12px 0 6px;
+}
+.summary ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+}
+.summary li {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--sbg);
+}
+.summary li.summary__good {
+  background: var(--gbg);
+}

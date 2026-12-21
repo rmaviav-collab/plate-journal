@@ -119,6 +119,12 @@ button:disabled {
 .band {
   padding: clamp(22px, 4vw, 48px) var(--pad-inline);
 }
+/* Leave room for the water bottle that floats at the side on wide screens. */
+@media (min-width: 900px) {
+  .band {
+    padding-inline-end: max(5vw, 124px);
+  }
+}
 .band.alt {
   background: var(--panel);
 }

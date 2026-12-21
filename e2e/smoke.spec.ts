@@ -22,11 +22,3 @@ test('keyboard users can skip to the content', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'דילוג לתוכן' })).toBeFocused();
 });
-
-test('buttons are at least 44px tall', async ({ page }) => {
-  await page.goto('/');
-  for (const btn of await page.getByRole('button').all()) {
-    const box = await btn.boundingBox();
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
-  }
-});

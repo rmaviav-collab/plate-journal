@@ -1,0 +1,50 @@
+.goalbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: light-dark(#221816, #2b2220);
+  color: #f6ecea;
+  border-bottom: 1px solid var(--line);
+  padding: 10px var(--pad-inline);
+}
+.goalbar a {
+  color: inherit;
+  font-weight: 700;
+}
+.goalbar__in {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  font-size: 15px;
+}
+.goalbar b {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 22px;
+  white-space: nowrap;
+}
+.goalbar__track {
+  flex: 1 1 160px;
+  height: 10px;
+  border-radius: 6px;
+  background: #ffffff30;
+  overflow: hidden;
+}
+.goalbar__track i {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  transition: width 0.4s;
+}
+.goalbar--near .goalbar__track i {
+  background: var(--saf);
+}
+.goalbar--over .goalbar__track i {
+  background: var(--red);
+}
+.goalbar__msg {
+  font-weight: 700;
+}

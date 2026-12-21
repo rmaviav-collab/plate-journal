@@ -68,3 +68,13 @@ export interface DayLog {
   waterLiters: number;
   workouts: Workout[];
 }
+
+/** Per-person data that isn't tied to one day. */
+export interface Meta {
+  /** Days with at least one logged item (for the streak). */
+  loggedDays: string[];
+  /** Weight in kg by date. */
+  weights: Record<string, number>;
+  /** Earned badge ids, in the order earned. */
+  badges: string[];
+}

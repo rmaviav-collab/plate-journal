@@ -1,12 +1,54 @@
 .app-header {
   background: var(--red-solid);
   color: var(--on-red);
-  padding-block: 18px;
+  padding-block: 14px;
 }
 .app-header__row {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px 14px;
   align-items: center;
-  justify-content: space-between;
+}
+.app-header h1 {
+  margin-inline-end: auto;
+}
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff24;
+  border-radius: 99px;
+  padding: 6px 14px 6px 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.streak svg {
+  width: 20px;
+  height: 20px;
+}
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.date-nav button {
+  background: #ffffff22;
+  color: var(--on-red);
+  border: 1px solid #ffffff66;
+}
+.date-nav__label {
+  min-width: 7.5em;
+  text-align: center;
+  font-weight: 500;
+}
+@media (max-width: 600px) {
+  .app-header h1 {
+    flex-basis: calc(100% - 60px);
+  }
+  .date-nav {
+    flex: 1 1 auto;
+  }
+  .date-nav__label {
+    flex: 1;
+  }
 }
