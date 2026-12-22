@@ -16,7 +16,7 @@ export const firebaseConfig = {
  * reCAPTCHA v3 site key for App Check (public, like the config above). App Check proves that
  * requests come from this app, so the AI can't be used from elsewhere. Empty = App Check off.
  */
-export const appCheckSiteKey = '';
+export const appCheckSiteKey = '6Lc2Ok4uAAAAAGsITGdjIrFPk80N5b8n1nnJmQq0';
 
 /** Set VITE_USE_EMULATORS=1 to talk to the local Firebase emulators instead of the real project. */
 export const useEmulators = import.meta.env.VITE_USE_EMULATORS === '1';
