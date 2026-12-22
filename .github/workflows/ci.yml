@@ -1,0 +1,111 @@
+# Every push and pull request is checked. A push to main that passes is published to
+# https://plate-journal.web.app (with the Firestore security rules); a pull request that passes
+# gets its own preview link, posted as a comment.
+#
+# The only secret is FIREBASE_SERVICE_ACCOUNT (a key of the github-deploy service account,
+# allowed only to publish Hosting and the Firestore rules and indexes). It is stored in the
+# repository's Actions secrets, never in the code.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Lint, unit, rules and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      # The Firebase emulators run on Java.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Types, lint, formatting and unit tests
+        run: npm run check
+      - name: Firestore security rules
+        run: npm run test:rules
+      - name: Install the browser for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests (phone and desktop)
+        run: npm run test:e2e
+      - name: Keep the Playwright report if something failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: test-results/
+          retention-days: 7
+
+  deploy:
+    name: Publish to plate-journal.web.app
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-live
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://plate-journal.web.app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Firestore security rules and indexes
+        run: npx firebase deploy --only firestore:rules,firestore:indexes --project plate-journal --non-interactive
+      - name: Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: plate-journal
+          channelId: live
+
+  preview:
+    name: Preview link for the pull request
+    needs: test
+    # Pull requests from forks don't get the secret, so they skip the preview.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: plate-journal
+          expires: 7d
