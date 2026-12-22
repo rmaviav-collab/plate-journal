@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { AppHeader } from '../components/AppHeader';
+import { ConnectionBanner } from '../components/ConnectionBanner';
 import { HealthDisclaimer } from '../components/HealthDisclaimer';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { ProfileSection } from '../features/profile/ProfileSection';
@@ -60,6 +61,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
           <ThemeToggle />
         </div>
       </header>
+      <ConnectionBanner />
       <main id="main" tabIndex={-1}>
         {children}
       </main>
@@ -84,6 +86,7 @@ export function App({ repository, session, notice }: Props) {
           דילוג לתוכן
         </a>
         <AppHeader />
+        <ConnectionBanner />
         <GoalBar />
         <main id="main" tabIndex={-1}>
           {notice && <Notice text={notice} />}

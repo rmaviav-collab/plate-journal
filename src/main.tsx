@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { registerPwa } from './app/pwa';
 import { Root } from './app/Root';
 import './styles/global.css';
 
@@ -11,3 +12,5 @@ createRoot(root).render(
     <Root />
   </StrictMode>,
 );
+
+void registerPwa();

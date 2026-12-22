@@ -1,0 +1,26 @@
+.conn p {
+  margin-block: 0;
+  padding-block: 8px;
+  font-size: 0.95rem;
+}
+.conn__offline,
+.conn__update {
+  padding-inline: var(--pad-inline);
+}
+.conn__offline {
+  background: var(--sbg);
+  border-block-end: 1px solid var(--saf);
+}
+.conn__update {
+  background: var(--gbg);
+  border-block-end: 1px solid var(--green);
+}
+.conn__update p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.conn__update span {
+  flex: 1;
+}
