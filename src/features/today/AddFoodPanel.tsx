@@ -14,7 +14,7 @@ interface Picked {
 }
 
 export function AddFoodPanel() {
-  const { addItems, profile, toast } = useJournal();
+  const { addItems, profile, toasts } = useJournal();
   const search = useFoodSearch();
   const sex = profile?.sex;
   const [meal, setMeal] = useState<MealId>(() => mealForHour(new Date().getHours()));
@@ -150,12 +150,14 @@ export function AddFoodPanel() {
         {message}
       </p>
 
-      {toast && (
-        <div key={toast.key} className={`toast toast--${toast.kind}`} role="status">
-          <b>{toast.title}</b>
-          {toast.body}
-        </div>
-      )}
+      <div className="toasts" role="status">
+        {toasts.map((t) => (
+          <div key={t.key} className={`toast toast--${t.kind}`}>
+            <b>{t.title}</b>
+            {t.body}
+          </div>
+        ))}
+      </div>
 
       <p className="note">
         המזונות מוצעים מתוך מאגר של כ־300 מזונות נפוצים, עם ערכים משוערים. בקרוב: ניתוח של טקסט

@@ -1,0 +1,29 @@
+.weight-now {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.weight-now b {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 48px;
+  line-height: 1;
+}
+.weight-now button {
+  margin-inline-start: auto;
+}
+.weight-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.weight-form input {
+  max-width: 9em;
+}
+.weight-msg {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  font-weight: 500;
+}

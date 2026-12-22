@@ -1,0 +1,38 @@
+.badges-block {
+  margin-top: 28px;
+}
+.badges {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+.badge {
+  text-align: center;
+  padding: 14px 8px;
+  border-radius: 16px;
+  font-size: 14px;
+  background: var(--gbg);
+  border: 1px solid var(--green);
+}
+.badge svg {
+  width: 44px;
+  height: 44px;
+  display: block;
+  margin: 0 auto 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .badge--fresh {
+    animation: badge-pop 0.6s ease;
+  }
+  @keyframes badge-pop {
+    0% {
+      transform: scale(0.8);
+    }
+    60% {
+      transform: scale(1.06);
+    }
+  }
+}

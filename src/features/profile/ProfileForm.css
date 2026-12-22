@@ -1,0 +1,61 @@
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
+}
+.field label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.field__error {
+  display: block;
+  color: var(--red);
+  font-size: 14px;
+  margin-top: 4px;
+}
+.field input[aria-invalid='true'] {
+  border-color: var(--red);
+}
+.profile-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.profile-form__saved {
+  color: var(--green);
+  font-weight: 500;
+}
+.profile-form__alert {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--sbg);
+  border: 1px solid var(--saf);
+}
+.profile-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.profile-results div {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+}
+.profile-results dt {
+  font-size: 14px;
+  color: var(--mute);
+}
+.profile-results dd {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 26px;
+}
+.profile-results__target {
+  color: var(--red);
+}
