@@ -13,10 +13,14 @@ export const firebaseConfig = {
 };
 
 /**
- * reCAPTCHA v3 site key for App Check (public, like the config above). App Check proves that
- * requests come from this app, so the AI can't be used from elsewhere. Empty = App Check off.
+ * reCAPTCHA site key for App Check (public, like the config above). App Check proves that
+ * requests come from this app. Empty = App Check off.
+ *
+ * Off on purpose: reCAPTCHA Classic is being retired and its replacement needs a billing account,
+ * and this project stays on the free plan. The AI is still limited to signed-in users, 20
+ * analyses a day each, and Gemini's free quota (which stops, never bills).
  */
-export const appCheckSiteKey = '6Lc2Ok4uAAAAAGsITGdjIrFPk80N5b8n1nnJmQq0';
+export const appCheckSiteKey = '';
 
 /** Set VITE_USE_EMULATORS=1 to talk to the local Firebase emulators instead of the real project. */
 export const useEmulators = import.meta.env.VITE_USE_EMULATORS === '1';
