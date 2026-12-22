@@ -1,5 +1,6 @@
 /** Pure state changes for the journal, kept apart from React so they are easy to test. */
 import type { DayLog, LoggedItem, MealId, Meta } from '../lib/types';
+import { newId } from '../lib/id';
 import { addWater, removeWater } from '../lib/water';
 
 export function withItems(day: DayLog, items: readonly LoggedItem[]): DayLog {
@@ -33,4 +34,16 @@ export function syncLoggedDays(meta: Meta, day: DayLog): Meta {
   if (!day.items.length && has)
     return { ...meta, loggedDays: meta.loggedDays.filter((d) => d !== day.date) };
   return meta;
+}
+
+/** Fresh copies of one meal's items from another day (new ids, so both days stay independent). */
+export function copiedMeal(
+  from: DayLog | undefined,
+  meal: MealId,
+  now = Date.now(),
+  makeId: () => string = newId,
+): LoggedItem[] {
+  return (from?.items ?? [])
+    .filter((i) => i.meal === meal)
+    .map((i) => ({ ...i, id: makeId(), createdAt: now }));
 }

@@ -115,3 +115,10 @@
     }
   }
 }
+.chip__mine {
+  color: var(--green);
+  font-weight: 700;
+}
+.add-food__manual {
+  margin-top: 4px;
+}

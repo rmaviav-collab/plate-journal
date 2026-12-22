@@ -1,10 +1,13 @@
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { foodPerUnit, foodToItem, type Food } from '../../lib/foodItem';
+import { isMyFoodId, MY_FOOD_PREFIX, myFoodToFood, myFoodToItem } from '../../lib/myFoods';
 import { newId } from '../../lib/id';
 import { MEALS, mealForHour } from '../../lib/meals';
 import { formatNumber, g } from '../../lib/text';
 import type { MealId } from '../../lib/types';
 import { useJournal } from '../../state/useJournal';
+import { ManualEntry } from './ManualEntry';
+import { MyFoodsList } from './MyFoodsList';
 import { useFoodSearch } from './useFoodSearch';
 import './AddFoodPanel.css';
 
@@ -14,16 +17,29 @@ interface Picked {
 }
 
 export function AddFoodPanel() {
-  const { addItems, profile, toasts } = useJournal();
+  const { addItems, profile, toasts, meta, saveMyFood } = useJournal();
   const search = useFoodSearch();
   const sex = profile?.sex;
   const [meal, setMeal] = useState<MealId>(() => mealForHour(new Date().getHours()));
   const [text, setText] = useState('');
   const [picked, setPicked] = useState<Picked | null>(null);
   const [message, setMessage] = useState('');
+  const [manual, setManual] = useState(false);
   const ids = { text: useId(), qty: useId(), sugg: useId() };
 
-  const matches = search && text.trim() ? search.findFoods(text) : [];
+  const myIndex = useMemo(
+    () => (search ? search.buildIndex(meta.myFoods.map(myFoodToFood)) : []),
+    [search, meta.myFoods],
+  );
+  /** Personal foods first, then the database; one suggestion per name. */
+  function findAll(limit: number) {
+    if (!search || !text.trim()) return [];
+    const seen = new Set<string>();
+    return [...search.findFoods(text, limit, myIndex), ...search.findFoods(text, limit)]
+      .filter((m) => !seen.has(m.food.name) && !!seen.add(m.food.name))
+      .slice(0, limit);
+  }
+  const matches = findAll(6);
 
   function choose(food: Food) {
     const match = matches.find((m) => m.food.id === food.id);
@@ -39,9 +55,16 @@ export function AddFoodPanel() {
       setMessage('נא לבחור כמות בין 0.25 ל־50');
       return;
     }
-    addItems([foodToItem(picked.food, quantity, meal, newId())]);
+    const mine = isMyFoodId(picked.food.id)
+      ? meta.myFoods.find((f) => MY_FOOD_PREFIX + f.id === picked.food.id)
+      : undefined;
+    addItems([
+      mine
+        ? myFoodToItem(mine, quantity, meal, newId())
+        : foodToItem(picked.food, quantity, meal, newId()),
+    ]);
     // Remove the chosen food (and its quantity) from the text, keep the rest.
-    const match = search.findFoods(text, 20).find((m) => m.food.id === picked.food.id);
+    const match = findAll(20).find((m) => m.food.id === picked.food.id);
     let rest = text;
     if (match) {
       const { start } = search.quantityBefore(text, match.start, picked.food);
@@ -106,6 +129,7 @@ export function AddFoodPanel() {
             aria-pressed={picked?.food.id === food.id}
             onClick={() => choose(food)}
           >
+            {isMyFoodId(food.id) && <span className="chip__mine">שלי · </span>}
             {food.name} · {formatNumber(foodPerUnit(food).kcal)} קל׳ ל{food.unit}
           </button>
         ))}
@@ -150,6 +174,30 @@ export function AddFoodPanel() {
         {message}
       </p>
 
+      {manual ? (
+        <ManualEntry
+          meal={meal}
+          initialName={text.trim().length <= 40 ? text.trim() : ''}
+          onCancel={() => setManual(false)}
+          onAdd={(item, keep) => {
+            if (keep) saveMyFood(keep);
+            addItems([item]);
+            setManual(false);
+            setText('');
+            setPicked(null);
+            setMessage(keep ? `נוסף: ${item.name}. נשמר גם ב״המזונות שלי״.` : `נוסף: ${item.name}`);
+          }}
+        />
+      ) : (
+        <button type="button" className="add-food__manual" onClick={() => setManual(true)}>
+          {g(sex, {
+            f: 'לא מצאת? הזנה ידנית',
+            m: 'לא מצאת? הזנה ידנית',
+            n: 'לא נמצא? הזנה ידנית',
+          })}
+        </button>
+      )}
+
       <div className="toasts" role="status">
         {toasts.map((t) => (
           <div key={t.key} className={`toast toast--${t.kind}`}>
@@ -158,6 +206,8 @@ export function AddFoodPanel() {
           </div>
         ))}
       </div>
+
+      <MyFoodsList meal={meal} />
 
       <p className="note">
         המזונות מוצעים מתוך מאגר של כ־300 מזונות נפוצים, עם ערכים משוערים. בקרוב: ניתוח של טקסט

@@ -3,20 +3,6 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   gap: 14px;
 }
-.field label {
-  display: block;
-  font-weight: 500;
-  margin-bottom: 6px;
-}
-.field__error {
-  display: block;
-  color: var(--red);
-  font-size: 14px;
-  margin-top: 4px;
-}
-.field input[aria-invalid='true'] {
-  border-color: var(--red);
-}
 .profile-form__actions {
   display: flex;
   flex-wrap: wrap;

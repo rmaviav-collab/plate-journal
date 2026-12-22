@@ -27,7 +27,7 @@
 }
 .meal-item {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   gap: 8px;
   align-items: center;
   padding: 6px 0;
@@ -51,12 +51,6 @@
   padding: 8px 0;
   margin: 0;
   border-top: 1px solid var(--line);
-}
-.icon-btn {
-  padding: 0;
-  border-radius: 50%;
-  font-size: 20px;
-  line-height: 1;
 }
 .dot {
   display: inline-block;
@@ -82,4 +76,26 @@
 }
 .meals-legend .dot:not(:first-child) {
   margin-inline-start: 12px;
+}
+.item-edit {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px;
+  margin-bottom: 4px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+}
+.item-edit .field {
+  flex: 1 1 7em;
+}
+.item-edit .field label {
+  font-size: 14px;
+}
+.meal__copy {
+  width: 100%;
+  margin-top: 6px;
+  font-size: 15px;
 }

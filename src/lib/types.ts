@@ -1,3 +1,4 @@
+import type { MyFood } from './myFoods';
 /** Shared domain types. Kept free of UI and Firebase so the logic is easy to test. */
 
 export type Sex = 'female' | 'male';
@@ -77,4 +78,6 @@ export interface Meta {
   weights: Record<string, number>;
   /** Earned badge ids, in the order earned. */
   badges: string[];
+  /** Foods entered by hand and kept for next time, newest first. */
+  myFoods: MyFood[];
 }

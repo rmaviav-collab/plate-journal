@@ -1,0 +1,54 @@
+.manual {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+}
+.manual h3 {
+  margin-top: 0;
+}
+.manual__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+}
+.manual__wide {
+  grid-column: 1 / -1;
+}
+.manual .field label {
+  font-size: 15px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  margin-top: 6px;
+  cursor: pointer;
+}
+.add-food .check {
+  display: flex;
+  font-weight: 400;
+  margin-bottom: 0;
+}
+.check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--green);
+}
+.manual__more {
+  margin: 8px 0;
+}
+.manual__more summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 500;
+}
+.manual__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}

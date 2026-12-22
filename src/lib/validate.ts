@@ -18,6 +18,7 @@ import type {
 } from './types';
 import { WORKOUTS } from './exercise';
 import { WATER_MAX_L } from './water';
+import { MY_FOODS_MAX, type MyFood } from './myFoods';
 
 type Loose = Record<string, unknown>;
 const isObj = (v: unknown): v is Loose => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -98,7 +99,7 @@ export function parseDay(raw: unknown, date: string): DayLog {
 }
 
 export function emptyMeta(): Meta {
-  return { loggedDays: [], weights: {}, badges: [] };
+  return { loggedDays: [], weights: {}, badges: [], myFoods: [] };
 }
 
 export function parseMeta(raw: unknown): Meta {
@@ -115,5 +116,27 @@ export function parseMeta(raw: unknown): Meta {
   const badges = Array.isArray(raw.badges)
     ? raw.badges.filter((b): b is string => typeof b === 'string').slice(0, 100)
     : [];
-  return { loggedDays: [...new Set(loggedDays)].sort(), weights, badges };
+  const myFoods = Array.isArray(raw.myFoods)
+    ? raw.myFoods
+        .map(parseMyFood)
+        .filter((f): f is MyFood => f !== null)
+        .slice(0, MY_FOODS_MAX)
+    : [];
+  return { loggedDays: [...new Set(loggedDays)].sort(), weights, badges, myFoods };
+}
+
+export function parseMyFood(raw: unknown): MyFood | null {
+  if (!isObj(raw) || !isObj(raw.perUnit)) return null;
+  const id = str(raw.id, 80);
+  const name = str(raw.name, 60).trim();
+  if (!id || !name) return null;
+  return {
+    id,
+    name,
+    perUnit: cleanNutrients(raw.perUnit),
+    unit: str(raw.unit, 40).trim(),
+    quality: QUALITIES.includes(raw.quality as Quality) ? (raw.quality as Quality) : 'ok',
+    produce: raw.produce === true,
+    createdAt: num(raw.createdAt, 0, 1e14) ?? 0,
+  };
 }

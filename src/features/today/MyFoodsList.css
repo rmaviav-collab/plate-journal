@@ -1,0 +1,31 @@
+.my-foods {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.my-foods summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+.my-foods ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.my-foods li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.my-foods__name {
+  flex: 1;
+  min-width: 0;
+}
+.my-foods__name small {
+  display: block;
+  color: var(--mute);
+}

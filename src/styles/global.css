@@ -154,3 +154,27 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Form fields */
+.field label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.field__error {
+  display: block;
+  color: var(--red);
+  font-size: 14px;
+  margin-top: 4px;
+}
+.field input[aria-invalid='true'] {
+  border-color: var(--red);
+}
+
+/* Round buttons with a symbol (delete, edit) */
+.icon-btn {
+  padding: 0;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+}

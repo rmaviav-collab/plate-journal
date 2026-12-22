@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { emptyDay, emptyMeta } from '../lib/validate';
 import { item } from '../lib/test-helpers';
-import { syncLoggedDays, withItemChanges, withItems, withoutItem, withWater } from './journalLogic';
+import {
+  copiedMeal,
+  syncLoggedDays,
+  withItemChanges,
+  withItems,
+  withoutItem,
+  withWater,
+} from './journalLogic';
 
 const day = emptyDay('2026-12-21');
 
@@ -28,5 +35,21 @@ describe('journal state changes', () => {
   it('returns the same meta object when nothing changed', () => {
     const meta = emptyMeta();
     expect(syncLoggedDays(meta, day)).toBe(meta);
+  });
+});
+
+describe('copying a meal', () => {
+  it('copies only that meal, with new ids', () => {
+    const from = {
+      date: '2026-12-21',
+      items: [item({ id: 'a', meal: 'breakfast' }), item({ id: 'b', meal: 'lunch' })],
+      waterLiters: 0,
+      workouts: [],
+    };
+    let n = 0;
+    const copy = copiedMeal(from, 'breakfast', 99, () => `new${++n}`);
+    expect(copy).toHaveLength(1);
+    expect(copy[0]).toMatchObject({ id: 'new1', meal: 'breakfast', createdAt: 99 });
+    expect(copiedMeal(undefined, 'lunch')).toEqual([]);
   });
 });

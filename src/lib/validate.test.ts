@@ -60,6 +60,32 @@ describe('stored data validation', () => {
       loggedDays: ['2026-12-20', '2026-12-21'],
       weights: { '2026-12-01': 80 },
       badges: ['firstLog'],
+      myFoods: [],
     });
+  });
+
+  it('keeps well-formed personal foods and drops broken ones', () => {
+    const m = parseMeta({
+      myFoods: [
+        {
+          id: 'a',
+          name: ' עוגת סבתא ',
+          perUnit: { kcal: 320, sugar: -4 },
+          unit: 'פרוסה',
+          quality: 'treat',
+        },
+        { id: 'b', name: '', perUnit: { kcal: 10 } },
+        { id: 'c', name: 'בלי ערכים' },
+        'junk',
+      ],
+    });
+    expect(m.myFoods).toHaveLength(1);
+    expect(m.myFoods[0]).toMatchObject({
+      name: 'עוגת סבתא',
+      unit: 'פרוסה',
+      quality: 'treat',
+      produce: false,
+    });
+    expect(m.myFoods[0]!.perUnit).toMatchObject({ kcal: 320, sugar: 0 });
   });
 });

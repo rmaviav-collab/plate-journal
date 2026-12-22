@@ -19,6 +19,7 @@ test('theme choice survives a reload', async ({ page }) => {
 
 test('keyboard users can skip to the content', async ({ page }) => {
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'ברוכים הבאים ליומן הצלחת' })).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'דילוג לתוכן' })).toBeFocused();
 });

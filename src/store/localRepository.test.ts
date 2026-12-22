@@ -16,7 +16,7 @@ describe('browser storage', () => {
     expect(days.get('2026-12-20')?.items).toEqual([]);
     expect(days.get('2026-12-21')?.waterLiters).toBe(1);
 
-    await repo.saveMeta({ loggedDays: ['2026-12-21'], weights: {}, badges: [] });
+    await repo.saveMeta({ loggedDays: ['2026-12-21'], weights: {}, badges: [], myFoods: [] });
     expect((await repo.loadMeta()).loggedDays).toEqual(['2026-12-21']);
   });
 

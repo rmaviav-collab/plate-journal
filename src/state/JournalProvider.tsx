@@ -8,7 +8,9 @@ import {
   type ReactNode,
 } from 'react';
 import { badgeInfo } from '../lib/badges';
-import { lastDays, toIsoDate } from '../lib/dates';
+import { addDays, lastDays, toIsoDate } from '../lib/dates';
+import { upsertMyFood } from '../lib/myFoods';
+import { MEAL_LABEL } from '../lib/meals';
 import { feedbackFor, type Toast } from '../lib/feedback';
 import { calcTargets } from '../lib/targets';
 import type { DayLog, Meta, Profile } from '../lib/types';
@@ -17,7 +19,14 @@ import { waterMessage } from '../lib/water';
 import type { Repository } from '../store/repository';
 import { awardBadges } from './badgeContext';
 import { JournalContext, type Journal, type ToastState } from './journalContext';
-import { syncLoggedDays, withItemChanges, withItems, withoutItem, withWater } from './journalLogic';
+import {
+  copiedMeal,
+  syncLoggedDays,
+  withItemChanges,
+  withItems,
+  withoutItem,
+  withWater,
+} from './journalLogic';
 
 /** Days loaded at start: enough for the week chart, badges and activity suggestions. */
 export const HISTORY_DAYS = 35;
@@ -64,12 +73,20 @@ export function JournalProvider({ repository, children, now = () => new Date() }
     };
   }, [repository, today]);
 
-  // A day further back than the loaded history is fetched when opened.
+  // A day further back than the loaded history is fetched when opened (with the day before,
+  // for "copy from yesterday").
   useEffect(() => {
-    if (!ready || history.has(date)) return;
+    const missing = [date, addDays(date, -1)].filter((d) => !history.has(d));
+    if (!ready || !missing.length) return;
     let alive = true;
-    repository.loadDay(date).then((d) => {
-      if (alive) setHistory((h) => new Map(h).set(date, d));
+    repository.loadDays(missing).then((days) => {
+      if (!alive) return;
+      setHistory((h) => {
+        const next = new Map(h);
+        // Never overwrite a day changed in the meantime.
+        for (const [d, log] of days) if (!next.has(d)) next.set(d, log);
+        return next;
+      });
     });
     return () => {
       alive = false;
@@ -156,6 +173,33 @@ export function JournalProvider({ repository, children, now = () => new Date() }
         if (next.waterLiters === before.waterLiters) return;
         if (direction > 0) pushToast({ kind: 'good', ...waterMessage(next.waterLiters) });
         commitDay(next);
+      },
+      previousDay: history.get(addDays(date, -1)),
+      copyMealFromPrevious(meal) {
+        const items = copiedMeal(state.current.history.get(addDays(state.current.date, -1)), meal);
+        if (!items.length) return;
+        pushToast({
+          kind: 'good',
+          title: `${MEAL_LABEL[meal]} הועתקה מאתמול`,
+          body: 'אפשר לערוך או למחוק כל פריט אם משהו השתנה.',
+        });
+        commitDay(withItems(currentDay(), items));
+      },
+      saveMyFood(food) {
+        const m = state.current.meta;
+        commitMeta(
+          { ...m, myFoods: upsertMyFood(m.myFoods, food) },
+          currentDay(),
+          state.current.profile,
+        );
+      },
+      removeMyFood(id) {
+        const m = state.current.meta;
+        commitMeta(
+          { ...m, myFoods: m.myFoods.filter((f) => f.id !== id) },
+          currentDay(),
+          state.current.profile,
+        );
       },
       async saveProfile(p) {
         state.current.profile = p;
