@@ -6,6 +6,7 @@ import { MEALS, mealForHour } from '../../lib/meals';
 import { formatNumber, g } from '../../lib/text';
 import type { MealId } from '../../lib/types';
 import { useJournal } from '../../state/useJournal';
+import { AiAnalyze } from './AiAnalyze';
 import { ManualEntry } from './ManualEntry';
 import { MyFoodsList } from './MyFoodsList';
 import { useFoodSearch } from './useFoodSearch';
@@ -170,6 +171,16 @@ export function AddFoodPanel() {
         </div>
       )}
 
+      <AiAnalyze
+        text={text}
+        meal={meal}
+        onLogged={() => {
+          setText('');
+          setPicked(null);
+          setMessage('');
+        }}
+      />
+
       <p className="add-food__msg" role="status">
         {message}
       </p>
@@ -210,8 +221,7 @@ export function AddFoodPanel() {
       <MyFoodsList meal={meal} />
 
       <p className="note">
-        המזונות מוצעים מתוך מאגר של כ־300 מזונות נפוצים, עם ערכים משוערים. בקרוב: ניתוח של טקסט
-        חופשי ושל תמונת הצלחת בעזרת AI. אלו הערכות, לא מדידה.
+        המזונות מוצעים מתוך מאגר של כ־300 מזונות נפוצים, עם ערכים משוערים. אלו הערכות, לא מדידה.
       </p>
     </section>
   );

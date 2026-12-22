@@ -23,6 +23,7 @@ describe('feedback after logging', () => {
   });
   it('prefers the AI tip when there is one', () => {
     expect(feedbackFor([item({ quality: 'treat' })], 'טיפ מה־AI').body).toBe('טיפ מה־AI');
+    expect(feedbackFor([item({ quality: 'good' })], 'טיפ מה־AI').body).toBe('טיפ מה־AI');
   });
   it('a treat tip wins over praise in a mixed meal', () => {
     expect(feedbackFor([item({ quality: 'good' }), item({ quality: 'treat' })]).kind).toBe('tip');

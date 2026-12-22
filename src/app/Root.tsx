@@ -3,6 +3,7 @@ import { SignInScreen } from '../features/auth/SignInScreen';
 import { LocalRepository } from '../store/localRepository';
 import type { Repository } from '../store/repository';
 import { App, AppFrame } from './App';
+import type { AiService } from '../lib/aiService';
 import type { AccountUser } from './cloud';
 
 type Cloud = typeof import('./cloud');
@@ -14,7 +15,13 @@ type State =
   | { kind: 'loading' }
   | { kind: 'guest' }
   | { kind: 'signedOut'; cloud: Cloud }
-  | { kind: 'account'; cloud: Cloud; user: AccountUser; repository: Repository };
+  | {
+      kind: 'account';
+      cloud: Cloud;
+      user: AccountUser;
+      repository: Repository;
+      ai: AiService;
+    };
 
 let cloudModule: Promise<Cloud> | null = null;
 const loadCloud = () => (cloudModule ??= import('./cloud'));
@@ -40,7 +47,8 @@ export function Root() {
         const { importLocalData } = await import('../store/importLocal');
         const count = await importLocalData(new LocalRepository(), repository);
         if (count !== null) setMoved(count);
-        if (alive) setState({ kind: 'account', cloud, user, repository });
+        if (alive)
+          setState({ kind: 'account', cloud, user, repository, ai: cloud.aiServiceFor(user.uid) });
       });
     });
     return () => {
@@ -100,6 +108,7 @@ export function Root() {
         kind: 'account',
         label: state.user.email ?? state.user.name ?? 'החשבון שלך',
         signOut: () => void state.cloud.signOut(),
+        ai: state.ai,
       }}
     />
   );

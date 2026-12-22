@@ -45,7 +45,7 @@ export function feedbackFor(
     return {
       kind: 'good',
       title,
-      body: good.length > 1 ? `${good.length} פריטים מזינים בארוחה הזו.` : '',
+      body: aiTip || (good.length > 1 ? `${good.length} פריטים מזינים בארוחה הזו.` : ''),
     };
   }
   return { kind: 'ok', title: 'נרשם', body: aiTip || 'רישום קבוע הוא כבר חצי מהדרך.' };

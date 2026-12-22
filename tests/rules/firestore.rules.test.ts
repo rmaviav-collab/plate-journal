@@ -4,7 +4,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 
@@ -96,5 +96,30 @@ describe('data shape', () => {
 
   it('rejects meta with unknown fields', async () => {
     await assertFails(setDoc(doc(alice(), 'users/alice/settings/meta'), { ...meta, plan: 'pro' }));
+  });
+});
+
+describe('daily AI limit', () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const usage = (date = today) => doc(alice(), `users/alice/usage/${date}`);
+
+  it('counts up by one, only for today', async () => {
+    await assertSucceeds(setDoc(usage(), { count: 1 }));
+    await assertSucceeds(updateDoc(usage(), { count: 2 }));
+    await assertFails(updateDoc(usage(), { count: 5 }));
+    await assertFails(updateDoc(usage(), { count: 1 }));
+    await assertFails(setDoc(usage('2020-01-01'), { count: 1 }));
+    await assertFails(setDoc(doc(bob(), `users/alice/usage/${today}`), { count: 1 }));
+  });
+
+  it('stops at 20 and cannot be reset today', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), `users/alice/usage/${today}`), { count: 20 });
+      await setDoc(doc(ctx.firestore(), 'users/alice/usage/2020-01-01'), { count: 20 });
+    });
+    await assertFails(updateDoc(usage(), { count: 21 }));
+    await assertFails(deleteDoc(usage()));
+    await assertFails(setDoc(usage(), { count: 1 }));
+    await assertSucceeds(deleteDoc(usage('2020-01-01')));
   });
 });

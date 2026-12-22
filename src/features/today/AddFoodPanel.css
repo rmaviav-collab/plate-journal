@@ -122,3 +122,54 @@
 .add-food__manual {
   margin-top: 4px;
 }
+.ai-box {
+  margin-top: 12px;
+}
+.ai-box__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.ai-box__photo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  cursor: pointer;
+}
+.add-food .ai-box__photo {
+  margin: 0;
+  font-weight: 400;
+}
+.ai-box__photo:focus-within {
+  outline: 3px solid var(--saf);
+  outline-offset: 2px;
+}
+.ai-box__preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ai-box__preview img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.ai-box__error:not(:empty) {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--sbg);
+  border: 1px solid var(--saf);
+}
+.ai-box__busy {
+  margin: 8px 0 0;
+  font-weight: 500;
+}

@@ -1,0 +1,62 @@
+.ai-review {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+.ai-review h3 {
+  margin-top: 0;
+}
+.ai-review ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ai-review li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 10px;
+  align-items: start;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.ai-review__off .ai-review__main,
+.ai-review__off .ai-review__amount {
+  opacity: 0.5;
+}
+.ai-review__keep {
+  margin: 0;
+}
+.ai-review__main small {
+  display: block;
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: 4px;
+}
+.ai-review__amount {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ai-review__amount select {
+  max-width: 11em;
+}
+.ai-review__amount b {
+  white-space: nowrap;
+}
+.ai-review__partial {
+  background: var(--sbg);
+  border: 1px solid var(--saf);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.ai-review__total {
+  margin: 10px 0;
+}
+.ai-review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

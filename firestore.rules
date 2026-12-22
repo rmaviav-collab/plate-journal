@@ -53,6 +53,28 @@ service cloud.firestore {
         && ((docId == 'profile' && validProfile()) || (docId == 'meta' && validMeta()));
     }
 
+    // Today's date in UTC as yyyy-mm-dd (the AI limit resets at midnight UTC).
+    function pad(n) {
+      return n < 10 ? '0' + string(n) : string(n);
+    }
+    function todayUtc() {
+      return string(request.time.year()) + '-' + pad(request.time.month()) + '-' + pad(request.time.day());
+    }
+
+    // AI analyses per day: only today, only +1 at a time, at most 20.
+    match /users/{uid}/usage/{date} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && date == todayUtc()
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == 1;
+      allow update: if isOwner(uid) && date == todayUtc()
+        && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.count <= 20;
+      // Old days can go (account deletion); today's count can't be reset.
+      allow delete: if isOwner(uid) && date != todayUtc();
+    }
+
     match /users/{uid}/days/{date} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid)

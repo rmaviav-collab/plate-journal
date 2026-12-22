@@ -1,4 +1,5 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
+import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth';
 import {
   connectFirestoreEmulator,
@@ -7,7 +8,7 @@ import {
   persistentMultipleTabManager,
   type Firestore,
 } from 'firebase/firestore';
-import { firebaseConfig, useEmulators } from './config';
+import { appCheckSiteKey, firebaseConfig, useEmulators } from './config';
 
 export interface FirebaseServices {
   app: FirebaseApp;
@@ -24,6 +25,15 @@ export function firebase(): FirebaseServices {
   const app = initializeApp(
     useEmulators ? { ...firebaseConfig, projectId: 'demo-plate-journal' } : firebaseConfig,
   );
+  if (appCheckSiteKey && !useEmulators) {
+    // On localhost, print a debug token to the console (to register once in the Console).
+    if (import.meta.env.DEV)
+      (self as { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(appCheckSiteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+  }
   const auth = getAuth(app);
   const db = initializeFirestore(app, {
     // Keeps a copy on the device: the journal opens and saves offline, and syncs later.

@@ -67,3 +67,5 @@ export async function signOut(): Promise<void> {
 export function repositoryFor(uid: string): FirestoreRepository {
   return new FirestoreRepository(firebase().db, uid);
 }
+
+export { aiServiceFor } from './ai';
