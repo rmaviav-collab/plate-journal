@@ -53,7 +53,7 @@ export function ProfileForm() {
       return;
     }
     const p: Profile = { ...values, sex: draft.sex, activity: draft.activity, goal: draft.goal };
-    void saveProfile(p);
+    saveProfile(p);
     setSaved('נשמר. היעד היומי עודכן.');
   }
 

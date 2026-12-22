@@ -21,7 +21,7 @@ export function WeightCard() {
     }
     const old = profile.weightKg;
     const newBmi = bmiOf({ heightCm: profile.heightCm, weightKg: kg });
-    void updateWeight(kg);
+    updateWeight(kg);
     setEditing(false);
     // Celebrate a drop, but never a drop into underweight.
     setMessage(

@@ -1,0 +1,63 @@
+rules_version = '2';
+
+// Each person can read and write only their own journal, under users/{uid}.
+// Everything else is closed. Shapes and sizes are checked so a bad client can't store junk.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function onlyKeys(allowed) {
+      return request.resource.data.keys().hasOnly(allowed);
+    }
+
+    function inRange(v, lo, hi) {
+      return (v is int || v is float) && v >= lo && v <= hi;
+    }
+
+    function validProfile() {
+      let d = request.resource.data;
+      return onlyKeys(['sex', 'age', 'heightCm', 'weightKg', 'activity', 'goal'])
+        && d.sex in ['female', 'male']
+        && inRange(d.age, 18, 100)
+        && inRange(d.heightCm, 120, 230)
+        && inRange(d.weightKg, 35, 250)
+        && d.activity in ['sedentary', 'light', 'moderate', 'active', 'veryActive']
+        && d.goal in ['lose', 'maintain'];
+    }
+
+    function validMeta() {
+      let d = request.resource.data;
+      return onlyKeys(['loggedDays', 'weights', 'badges', 'myFoods', 'suggestionDismissedWeek'])
+        && d.loggedDays is list && d.loggedDays.size() <= 800
+        && d.weights is map && d.weights.size() <= 800
+        && d.badges is list && d.badges.size() <= 100
+        && d.myFoods is list && d.myFoods.size() <= 200
+        && (!('suggestionDismissedWeek' in d) || d.suggestionDismissedWeek is string);
+    }
+
+    function validDay(date) {
+      let d = request.resource.data;
+      return onlyKeys(['date', 'items', 'waterLiters', 'workouts'])
+        && d.date == date
+        && d.items is list && d.items.size() <= 200
+        && d.workouts is list && d.workouts.size() <= 30
+        && inRange(d.waterLiters, 0, 4);
+    }
+
+    match /users/{uid}/settings/{docId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && ((docId == 'profile' && validProfile()) || (docId == 'meta' && validMeta()));
+    }
+
+    match /users/{uid}/days/{date} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && validDay(date);
+    }
+  }
+}

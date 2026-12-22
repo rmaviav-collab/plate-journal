@@ -39,9 +39,9 @@ export interface Journal {
   dismissActivitySuggestion(): void;
   saveMyFood(food: MyFood): void;
   removeMyFood(id: string): void;
-  saveProfile(profile: Profile): Promise<void>;
+  saveProfile(profile: Profile): void;
   /** Records today's weight and updates the profile (and so the target). */
-  updateWeight(kg: number): Promise<void>;
+  updateWeight(kg: number): void;
   showToast(toast: Toast): void;
 }
 

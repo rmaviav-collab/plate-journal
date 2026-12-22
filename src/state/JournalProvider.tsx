@@ -237,16 +237,16 @@ export function JournalProvider({ repository, children, now = () => new Date() }
           state.current.profile,
         );
       },
-      async saveProfile(p) {
+      saveProfile(p) {
         state.current.profile = p;
         setProfile(p);
-        await repository.saveProfile(p);
+        repository.saveProfile(p).catch(fail);
         // The first saved weight is the starting point for weight badges.
         const m = state.current.meta;
         const base = Object.keys(m.weights).length ? m : { ...m, weights: { [today]: p.weightKg } };
         commitMeta(base, currentDay(), p);
       },
-      async updateWeight(kg) {
+      updateWeight(kg) {
         const p = state.current.profile;
         if (!p) return;
         const next = { ...p, weightKg: kg };
@@ -254,7 +254,7 @@ export function JournalProvider({ repository, children, now = () => new Date() }
         setProfile(next);
         const m = state.current.meta;
         const base = { ...m, weights: { ...m.weights, [today]: kg } };
-        await repository.saveProfile(next);
+        repository.saveProfile(next).catch(fail);
         commitMeta(base, currentDay(), next);
       },
       showToast: pushToast,
@@ -274,6 +274,7 @@ export function JournalProvider({ repository, children, now = () => new Date() }
     currentDay,
     pushToast,
     repository,
+    fail,
   ]);
 
   return <JournalContext.Provider value={journal}>{children}</JournalContext.Provider>;

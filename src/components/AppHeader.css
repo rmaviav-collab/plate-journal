@@ -52,3 +52,9 @@
     flex: 1;
   }
 }
+.account-btn {
+  background: #ffffff22;
+  color: var(--on-red);
+  border: 1px solid #ffffff66;
+  font-weight: 500;
+}

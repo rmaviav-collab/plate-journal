@@ -188,7 +188,7 @@ export function SportCard() {
               <button
                 type="button"
                 className="primary"
-                onClick={() => void j.saveProfile({ ...profile, activity: suggestion })}
+                onClick={() => j.saveProfile({ ...profile, activity: suggestion })}
               >
                 עדכון ל״{ACTIVITY[suggestion].label}״
               </button>

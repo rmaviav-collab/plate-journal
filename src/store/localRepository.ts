@@ -2,7 +2,11 @@ import { parseDay, parseMeta, parseProfile } from '../lib/validate';
 import type { DayLog, Meta, Profile } from '../lib/types';
 import type { Repository } from './repository';
 
-type KV = Pick<Storage, 'getItem' | 'setItem'>;
+type KV = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>;
+
+const PREFIX = 'pj:';
+/** Device settings that stay when the journal is moved or cleared. */
+const KEEP = new Set(['pj:theme', 'pj:mode']);
 
 /** Stores everything in this browser (localStorage), under keys starting with "pj:". */
 export class LocalRepository implements Repository {
@@ -13,7 +17,7 @@ export class LocalRepository implements Repository {
 
   private read(key: string): unknown {
     try {
-      const raw = this.storage.getItem(`pj:${key}`);
+      const raw = this.storage.getItem(`${PREFIX}${key}`);
       return raw === null ? null : JSON.parse(raw);
     } catch {
       return null;
@@ -21,7 +25,7 @@ export class LocalRepository implements Repository {
   }
 
   private write(key: string, value: unknown): void {
-    this.storage.setItem(`pj:${key}`, JSON.stringify(value));
+    this.storage.setItem(`${PREFIX}${key}`, JSON.stringify(value));
   }
 
   async loadProfile(): Promise<Profile | null> {
@@ -45,6 +49,32 @@ export class LocalRepository implements Repository {
   async saveDay(day: DayLog): Promise<void> {
     this.write(`day:${day.date}`, day);
   }
+
+  private journalKeys(): string[] {
+    const keys: string[] = [];
+    for (let i = 0; i < this.storage.length; i++) {
+      const k = this.storage.key(i);
+      if (k?.startsWith(PREFIX) && !KEEP.has(k)) keys.push(k);
+    }
+    return keys;
+  }
+
+  /** Dates that have a stored day. */
+  dayDates(): string[] {
+    return this.journalKeys()
+      .filter((k) => k.startsWith(`${PREFIX}day:`))
+      .map((k) => k.slice(`${PREFIX}day:`.length))
+      .sort();
+  }
+
+  hasData(): boolean {
+    return this.journalKeys().length > 0;
+  }
+
+  /** Removes the journal from this device (theme and mode stay). */
+  clear(): void {
+    for (const k of this.journalKeys()) this.storage.removeItem(k);
+  }
 }
 
 /** In-memory storage for tests. */
@@ -54,5 +84,10 @@ export function memoryStorage(): KV & { data: Map<string, string> } {
     data,
     getItem: (k) => data.get(k) ?? null,
     setItem: (k, v) => void data.set(k, v),
+    removeItem: (k) => void data.delete(k),
+    key: (i) => [...data.keys()][i] ?? null,
+    get length() {
+      return data.size;
+    },
   };
 }

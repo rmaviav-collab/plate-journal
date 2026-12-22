@@ -2,6 +2,7 @@ import { addDays } from '../lib/dates';
 import { dayLabel } from '../lib/format';
 import { streakLength } from '../lib/streak';
 import { useJournal } from '../state/useJournal';
+import { useSession } from '../app/session';
 import { ThemeToggle } from './ThemeToggle';
 import './AppHeader.css';
 
@@ -9,6 +10,7 @@ export function AppHeader() {
   const { today, date, setDate, meta } = useJournal();
   const streak = streakLength(meta.loggedDays, today);
   const isToday = date === today;
+  const session = useSession();
 
   return (
     <header className="app-header band">
@@ -45,6 +47,22 @@ export function AppHeader() {
           )}
         </nav>
         <ThemeToggle />
+        {session?.kind === 'guest' && (
+          <button type="button" className="account-btn" onClick={session.signIn}>
+            התחברות
+          </button>
+        )}
+        {session?.kind === 'account' && (
+          <button
+            type="button"
+            className="account-btn"
+            onClick={session.signOut}
+            aria-label={`יציאה מהחשבון ${session.label}`}
+            title={session.label}
+          >
+            יציאה
+          </button>
+        )}
       </div>
     </header>
   );

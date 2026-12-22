@@ -178,3 +178,18 @@ button:disabled {
   font-size: 20px;
   line-height: 1;
 }
+
+/* One-time message at the top of the page */
+.app-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block: 16px 0;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--gbg);
+  border: 1px solid var(--green);
+}
+.app-notice span {
+  flex: 1;
+}
