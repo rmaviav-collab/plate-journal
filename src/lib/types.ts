@@ -80,4 +80,6 @@ export interface Meta {
   badges: string[];
   /** Foods entered by hand and kept for next time, newest first. */
   myFoods: MyFood[];
+  /** Week start (yyyy-mm-dd) when the activity-level suggestion was last dismissed. */
+  suggestionDismissedWeek?: string;
 }

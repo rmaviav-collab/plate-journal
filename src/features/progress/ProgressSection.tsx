@@ -5,7 +5,7 @@ import './ProgressSection.css';
 
 export function ProgressSection() {
   return (
-    <section className="band alt" aria-labelledby="progress-title">
+    <section className="band" aria-labelledby="progress-title">
       <div className="wrap">
         <h2 id="progress-title">ההתקדמות שלך</h2>
         <div className="progress-grid">

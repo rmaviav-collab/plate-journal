@@ -8,7 +8,10 @@ import {
   type ReactNode,
 } from 'react';
 import { badgeInfo } from '../lib/badges';
-import { addDays, lastDays, toIsoDate } from '../lib/dates';
+import { addDays, lastDays, toIsoDate, weekStart } from '../lib/dates';
+import { WEEKLY_MINUTES_GOAL, WORKOUTS, weekMinutes, workoutKcal } from '../lib/exercise';
+import { newId } from '../lib/id';
+import { formatNumber } from '../lib/text';
 import { upsertMyFood } from '../lib/myFoods';
 import { MEAL_LABEL } from '../lib/meals';
 import { feedbackFor, type Toast } from '../lib/feedback';
@@ -25,7 +28,9 @@ import {
   withItemChanges,
   withItems,
   withoutItem,
+  withoutWorkout,
   withWater,
+  withWorkout,
 } from './journalLogic';
 
 /** Days loaded at start: enough for the week chart, badges and activity suggestions. */
@@ -184,6 +189,37 @@ export function JournalProvider({ repository, children, now = () => new Date() }
           body: 'אפשר לערוך או למחוק כל פריט אם משהו השתנה.',
         });
         commitDay(withItems(currentDay(), items));
+      },
+      addWorkout(type, minutes) {
+        const p = state.current.profile;
+        const next = withWorkout(currentDay(), {
+          id: newId(),
+          type,
+          minutes,
+          createdAt: Date.now(),
+        });
+        const h = new Map(state.current.history).set(next.date, next);
+        const week = weekMinutes(h, next.date);
+        const kcal = p ? workoutKcal(type, minutes, p.weightKg) : 0;
+        pushToast({
+          kind: 'good',
+          title: `כל הכבוד! ${formatNumber(minutes)} דקות ${WORKOUTS[type].label}`,
+          body:
+            `בערך ${formatNumber(kcal)} קלוריות נוספות, בונוס לגירעון. ` +
+            (week >= WEEKLY_MINUTES_GOAL
+              ? 'הגעת ליעד של 150 דקות השבוע!'
+              : `השבוע: ${formatNumber(week)} מתוך 150 דקות.`),
+        });
+        commitDay(next);
+      },
+      removeWorkout: (id) => commitDay(withoutWorkout(currentDay(), id)),
+      dismissActivitySuggestion() {
+        const m = state.current.meta;
+        commitMeta(
+          { ...m, suggestionDismissedWeek: weekStart(today) },
+          currentDay(),
+          state.current.profile,
+        );
       },
       saveMyFood(food) {
         const m = state.current.meta;

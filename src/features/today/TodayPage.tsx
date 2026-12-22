@@ -1,4 +1,5 @@
 import { useJournal } from '../../state/useJournal';
+import { SportCard } from '../sport/SportCard';
 import { AddFoodPanel } from './AddFoodPanel';
 import { DaySummaryCard } from './DaySummaryCard';
 import { MealsList } from './MealsList';
@@ -25,6 +26,7 @@ export function TodayPage() {
       </section>
       <NutrientsPanel />
       <MealsList />
+      <SportCard />
     </>
   );
 }

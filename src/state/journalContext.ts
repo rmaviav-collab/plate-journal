@@ -2,7 +2,7 @@ import { createContext } from 'react';
 import type { Toast } from '../lib/feedback';
 import type { Targets } from '../lib/targets';
 import type { MyFood } from '../lib/myFoods';
-import type { DayLog, LoggedItem, MealId, Meta, Profile } from '../lib/types';
+import type { DayLog, LoggedItem, MealId, Meta, Profile, WorkoutType } from '../lib/types';
 
 export interface ToastState extends Toast {
   /** Unique per toast, so the same message can animate again. */
@@ -33,6 +33,10 @@ export interface Journal {
   previousDay: DayLog | undefined;
   /** Copies one meal from the previous day into the day shown. */
   copyMealFromPrevious(meal: MealId): void;
+  addWorkout(type: WorkoutType, minutes: number): void;
+  removeWorkout(id: string): void;
+  /** Hides the activity-level suggestion for this week. */
+  dismissActivitySuggestion(): void;
   saveMyFood(food: MyFood): void;
   removeMyFood(id: string): void;
   saveProfile(profile: Profile): Promise<void>;

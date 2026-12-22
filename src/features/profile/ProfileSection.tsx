@@ -3,7 +3,7 @@ import { ProfileForm } from './ProfileForm';
 /** Personal details and the calorie target. First thing on screen until filled in. */
 export function ProfileSection({ welcome = false }: { welcome?: boolean }) {
   return (
-    <section className="band" id="profile" aria-labelledby="profile-title">
+    <section className="band alt" id="profile" aria-labelledby="profile-title">
       <div className="wrap">
         <h2 id="profile-title">
           {welcome ? 'ברוכים הבאים ליומן הצלחת' : 'הפרטים שלי ויעד הקלוריות'}

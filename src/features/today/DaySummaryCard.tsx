@@ -1,3 +1,4 @@
+import { weekMinutes } from '../../lib/exercise';
 import { sumItems } from '../../lib/nutrients';
 import { daySummary, shouldShowSummary } from '../../lib/summary';
 import { g } from '../../lib/text';
@@ -6,7 +7,7 @@ import './DaySummaryCard.css';
 
 /** "What went well" and "ideas for tomorrow", shown once dinner is logged. No score. */
 export function DaySummaryCard() {
-  const { day, targets, profile } = useJournal();
+  const { day, targets, profile, history, date } = useJournal();
   const sex = profile?.sex;
 
   if (!targets)
@@ -41,7 +42,7 @@ export function DaySummaryCard() {
     targets,
     waterLiters: day.waterLiters,
     workoutMinutesToday: minutes,
-    weekMinutes: 0,
+    weekMinutes: weekMinutes(history, date),
   });
 
   return (

@@ -1,5 +1,5 @@
 /** Pure state changes for the journal, kept apart from React so they are easy to test. */
-import type { DayLog, LoggedItem, MealId, Meta } from '../lib/types';
+import type { DayLog, LoggedItem, MealId, Meta, Workout } from '../lib/types';
 import { newId } from '../lib/id';
 import { addWater, removeWater } from '../lib/water';
 
@@ -46,4 +46,12 @@ export function copiedMeal(
   return (from?.items ?? [])
     .filter((i) => i.meal === meal)
     .map((i) => ({ ...i, id: makeId(), createdAt: now }));
+}
+
+export function withWorkout(day: DayLog, workout: Workout): DayLog {
+  return { ...day, workouts: [...day.workouts, workout] };
+}
+
+export function withoutWorkout(day: DayLog, id: string): DayLog {
+  return { ...day, workouts: day.workouts.filter((w) => w.id !== id) };
 }

@@ -122,7 +122,10 @@ export function parseMeta(raw: unknown): Meta {
         .filter((f): f is MyFood => f !== null)
         .slice(0, MY_FOODS_MAX)
     : [];
-  return { loggedDays: [...new Set(loggedDays)].sort(), weights, badges, myFoods };
+  const meta: Meta = { loggedDays: [...new Set(loggedDays)].sort(), weights, badges, myFoods };
+  const dismissed = str(raw.suggestionDismissedWeek, 10);
+  if (isValidIsoDate(dismissed)) meta.suggestionDismissedWeek = dismissed;
+  return meta;
 }
 
 export function parseMyFood(raw: unknown): MyFood | null {

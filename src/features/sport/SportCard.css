@@ -1,0 +1,90 @@
+.sport__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+}
+@media (max-width: 760px) {
+  .sport__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.sport__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+.sport__row .field input {
+  max-width: 7em;
+}
+.sport__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sport__list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.sport__list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.sport__list li > span:first-child {
+  flex: 1;
+}
+.sport__kcal {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sport__week {
+  margin: 0 0 8px;
+}
+.sport__week b {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 34px;
+}
+.sport__track {
+  height: 14px;
+  border-radius: 99px;
+  background: var(--plate);
+  overflow: hidden;
+}
+.sport__track i {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  border-radius: 99px;
+}
+.sport__balance {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+.sport__balance div {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.sport__balance dt {
+  font-size: 14px;
+  color: var(--mute);
+}
+.sport__balance dd {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 24px;
+}
+.sport__suggest {
+  margin-top: 20px;
+  background: var(--sbg);
+  border-color: var(--saf);
+}
