@@ -92,11 +92,17 @@ async function shrink(image: Blob): Promise<{ data: string; mimeType: string }> 
   return { data: dataUrl.slice(dataUrl.indexOf(',') + 1), mimeType: 'image/jpeg' };
 }
 
-function errorKind(e: unknown): AiErrorKind {
+/**
+ * Sorts an SDK error into what we tell the user. Matches whole words only: the request URL in the
+ * message contains "generateContent", so a loose /rate/ would read every error as "busy".
+ */
+export function errorKind(e: unknown, online = navigator.onLine): AiErrorKind {
   const msg = String((e as { message?: unknown })?.message ?? e);
-  if (!navigator.onLine || /network|fetch failed|Failed to fetch/i.test(msg)) return 'offline';
-  if (/\b429\b|quota|RESOURCE_EXHAUSTED|rate/i.test(msg)) return 'busy';
-  if (/SAFETY|blocked|PROHIBITED/i.test(msg)) return 'blocked';
+  if (!online || /\bnetwork error\b|fetch failed|Failed to fetch/i.test(msg)) return 'offline';
+  if (/\[(429|503)\b|\bRESOURCE_EXHAUSTED\b|\boverloaded\b|\bquota\b|\brate limit/i.test(msg))
+    return 'busy';
+  if (/\bSAFETY\b|\bPROHIBITED_CONTENT\b|\bblockReason\b|response was blocked/i.test(msg))
+    return 'blocked';
   return 'failed';
 }
 
@@ -114,7 +120,8 @@ export function aiServiceFor(uid: string): AiService {
 
   /**
    * Counts one analysis; the security rules refuse more than the daily limit.
-   * Returns what is left, 'limit' when used up, or an error kind when it couldn't be counted.
+   * Returns what is left, 'limit' when used up, or an error kind when it couldn't be counted
+   * (the answer is still shown then: the rules keep the real limit).
    */
   async function take(): Promise<number | 'limit' | AiErrorKind> {
     try {
@@ -136,9 +143,8 @@ export function aiServiceFor(uid: string): AiService {
     },
     async analyze({ text, image }: AiInput): Promise<AiResult> {
       if (!navigator.onLine) return { ok: false, error: 'offline' };
-      const remaining = await take();
-      if (remaining === 'limit') return { ok: false, error: 'dailyLimit', remaining: 0 };
-      if (typeof remaining === 'string') return { ok: false, error: remaining };
+      const left = AI_DAILY_LIMIT - (await used());
+      if (left <= 0) return { ok: false, error: 'dailyLimit', remaining: 0 };
       try {
         const parts: Part[] = [];
         if (image) parts.push({ type: 'inlineData', inlineData: await shrink(image) });
@@ -147,11 +153,15 @@ export function aiServiceFor(uid: string): AiService {
           text: text.trim() ? `מה נאכל: ${text.trim()}` : 'מה נאכל: ראו תמונה.',
         });
         const res = await gemini().generateContent(parts);
+        // Only an analysis that came back counts toward the daily limit.
+        const counted = await take();
+        if (counted === 'limit') return { ok: false, error: 'dailyLimit', remaining: 0 };
+        const remaining = typeof counted === 'number' ? counted : left - 1;
         const answer = parseAiAnswer(res.response.text());
         if (!answer.items.length) return { ok: false, error: 'unreadable', remaining };
         return { ok: true, remaining, ...answer };
       } catch (e) {
-        return { ok: false, error: errorKind(e), remaining };
+        return { ok: false, error: errorKind(e), remaining: left };
       }
     },
   };
