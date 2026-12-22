@@ -4,6 +4,7 @@ import { HealthDisclaimer } from '../components/HealthDisclaimer';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { ProfileSection } from '../features/profile/ProfileSection';
 import { ProgressSection } from '../features/progress/ProgressSection';
+import { SettingsSection } from '../features/settings/SettingsSection';
 import { GoalBar } from '../features/today/GoalBar';
 import { TodayPage } from '../features/today/TodayPage';
 import { WaterBottle } from '../features/today/WaterBottle';
@@ -28,6 +29,7 @@ function Screens() {
       <TodayPage />
       <ProgressSection />
       <ProfileSection />
+      <SettingsSection />
     </>
   );
 }

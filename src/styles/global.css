@@ -193,3 +193,11 @@ button:disabled {
 .app-notice span {
   flex: 1;
 }
+
+a {
+  color: var(--red);
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}

@@ -258,6 +258,7 @@ export function JournalProvider({ repository, children, now = () => new Date() }
         commitMeta(base, currentDay(), next);
       },
       showToast: pushToast,
+      loadAllDays: () => repository.loadAllDays(),
     };
   }, [
     ready,

@@ -1,0 +1,15 @@
+.privacy__wrap {
+  max-width: 760px;
+}
+.privacy h3 {
+  margin-top: 28px;
+}
+.privacy li {
+  margin-bottom: 8px;
+}
+.privacy__important {
+  background: var(--sbg);
+  border: 1px solid var(--saf);
+  border-radius: 12px;
+  padding: 12px 16px;
+}

@@ -43,6 +43,8 @@ export interface Journal {
   /** Records today's weight and updates the profile (and so the target). */
   updateWeight(kg: number): void;
   showToast(toast: Toast): void;
+  /** Every stored day, for export. */
+  loadAllDays(): Promise<DayLog[]>;
 }
 
 export const JournalContext = createContext<Journal | null>(null);

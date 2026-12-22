@@ -112,14 +112,15 @@ describe('daily AI limit', () => {
     await assertFails(setDoc(doc(bob(), `users/alice/usage/${today}`), { count: 1 }));
   });
 
-  it('stops at 20 and cannot be reset today', async () => {
+  it('stops at 20; only the owner can delete the count', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), `users/alice/usage/${today}`), { count: 20 });
       await setDoc(doc(ctx.firestore(), 'users/alice/usage/2020-01-01'), { count: 20 });
     });
     await assertFails(updateDoc(usage(), { count: 21 }));
-    await assertFails(deleteDoc(usage()));
     await assertFails(setDoc(usage(), { count: 1 }));
+    await assertFails(deleteDoc(doc(bob(), `users/alice/usage/${today}`)));
     await assertSucceeds(deleteDoc(usage('2020-01-01')));
+    await assertSucceeds(deleteDoc(usage()));
   });
 });

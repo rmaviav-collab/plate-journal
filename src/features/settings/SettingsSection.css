@@ -1,0 +1,32 @@
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px;
+}
+.settings__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.settings__danger {
+  border-color: var(--red);
+}
+button.settings__delete {
+  border-color: var(--red);
+  color: var(--red);
+  font-weight: 700;
+}
+button.settings__delete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.settings__confirm {
+  display: grid;
+  gap: 12px;
+}
+.settings__error {
+  color: var(--red);
+  font-weight: 500;
+  margin: 0;
+  min-height: 1.4em;
+}

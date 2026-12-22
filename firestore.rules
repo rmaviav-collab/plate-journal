@@ -71,8 +71,9 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['count'])
         && request.resource.data.count == resource.data.count + 1
         && request.resource.data.count <= 20;
-      // Old days can go (account deletion); today's count can't be reset.
-      allow delete: if isOwner(uid) && date != todayUtc();
+      // Deletable so that deleting the account removes everything. (This limit protects honest
+      // use only; without a server of our own it can't be absolute. See README.)
+      allow delete: if isOwner(uid);
     }
 
     match /users/{uid}/days/{date} {

@@ -1,5 +1,6 @@
 import {
   collection,
+  deleteDoc,
   doc,
   documentId,
   getDoc,
@@ -7,6 +8,7 @@ import {
   query,
   setDoc,
   where,
+  writeBatch,
   type Firestore,
 } from 'firebase/firestore';
 import type { DayLog, Meta, Profile } from '../lib/types';
@@ -87,5 +89,29 @@ export class FirestoreRepository implements Repository {
   }
   saveDay(day: DayLog): Promise<void> {
     return this.save(`days/${day.date}`, day);
+  }
+
+  async loadAllDays(): Promise<DayLog[]> {
+    const snap = await getDocs(collection(this.db, 'users', this.uid, 'days'));
+    return snap.docs.map((d) => parseDay(d.data(), d.id));
+  }
+
+  /** Deletes every document under users/{uid}. Needs a connection; waits for the server. */
+  async deleteAll(): Promise<void> {
+    const refs = [];
+    for (const sub of ['days', 'usage']) {
+      const snap = await getDocs(collection(this.db, 'users', this.uid, sub));
+      refs.push(...snap.docs.map((d) => d.ref));
+    }
+    // A batch holds up to 500 writes.
+    for (let i = 0; i < refs.length; i += 450) {
+      const batch = writeBatch(this.db);
+      for (const ref of refs.slice(i, i + 450)) batch.delete(ref);
+      await batch.commit();
+    }
+    await Promise.all([
+      deleteDoc(this.ref('settings/profile')),
+      deleteDoc(this.ref('settings/meta')),
+    ]);
   }
 }

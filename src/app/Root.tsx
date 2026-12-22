@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SignInScreen } from '../features/auth/SignInScreen';
+import { PrivacyPage } from '../features/privacy/PrivacyPage';
 import { LocalRepository } from '../store/localRepository';
 import type { Repository } from '../store/repository';
 import { App, AppFrame } from './App';
@@ -59,6 +60,13 @@ export function Root() {
 
   const local = useMemo(() => new LocalRepository(), []);
 
+  if (location.pathname === '/privacy')
+    return (
+      <AppFrame>
+        <PrivacyPage />
+      </AppFrame>
+    );
+
   if (state.kind === 'loading')
     return (
       <AppFrame>
@@ -77,6 +85,11 @@ export function Root() {
           signIn() {
             localStorage.removeItem(MODE_KEY);
             setState({ kind: 'loading' });
+          },
+          deleteData() {
+            local.clear();
+            localStorage.removeItem(MODE_KEY);
+            location.assign('/');
           },
         }}
       />
@@ -109,6 +122,8 @@ export function Root() {
         label: state.user.email ?? state.user.name ?? 'החשבון שלך',
         signOut: () => void state.cloud.signOut(),
         ai: state.ai,
+        provider: state.user.provider,
+        deleteAccount: state.cloud.deleteAccount,
       }}
     />
   );

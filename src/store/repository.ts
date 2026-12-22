@@ -13,4 +13,8 @@ export interface Repository {
   /** Several days at once, for the week chart and exercise history. */
   loadDays(dates: readonly string[]): Promise<Map<string, DayLog>>;
   saveDay(day: DayLog): Promise<void>;
+  /** Every stored day (for export). */
+  loadAllDays(): Promise<DayLog[]>;
+  /** Removes the whole journal. */
+  deleteAll(): Promise<void>;
 }

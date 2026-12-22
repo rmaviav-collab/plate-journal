@@ -2,8 +2,12 @@
  * Everything that needs Firebase, loaded only when an account is used (guests never download it).
  */
 import {
+  EmailAuthProvider,
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  deleteUser,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
@@ -20,9 +24,16 @@ export interface AccountUser {
   uid: string;
   email: string | null;
   name: string | null;
+  /** How they sign in, to confirm it's them before deleting the account. */
+  provider: 'google' | 'password';
 }
 
-const toUser = (u: User): AccountUser => ({ uid: u.uid, email: u.email, name: u.displayName });
+const toUser = (u: User): AccountUser => ({
+  uid: u.uid,
+  email: u.email,
+  name: u.displayName,
+  provider: u.providerData.some((p) => p.providerId === 'password') ? 'password' : 'google',
+});
 
 export function watchAuth(cb: (user: AccountUser | null) => void): () => void {
   return onAuthStateChanged(firebase().auth, (u) => cb(u ? toUser(u) : null));
@@ -54,14 +65,38 @@ export async function resetPassword(email: string): Promise<void> {
   await sendPasswordResetEmail(firebase().auth, email);
 }
 
-/** Signs out and removes this account's copy from the device, then starts fresh. */
-export async function signOut(): Promise<void> {
-  const { auth, db } = firebase();
-  // Stop Firestore and delete its copy on this device first (never wait more than 3 s).
+/** Stops Firestore and deletes its copy on this device (never waits more than 3 s). */
+async function clearDeviceCopy(): Promise<void> {
+  const { db } = firebase();
   const cleanup = terminate(db).then(() => clearIndexedDbPersistence(db));
   await Promise.race([cleanup.catch(() => {}), new Promise((r) => setTimeout(r, 3000))]);
-  await fbSignOut(auth);
+}
+
+/** Signs out and removes this account's copy from the device, then starts fresh. */
+export async function signOut(): Promise<void> {
+  await clearDeviceCopy();
+  await fbSignOut(firebase().auth);
   location.reload();
+}
+
+/**
+ * Deletes every document of the account, then the account itself. Asks the person to confirm
+ * it's them first (Firebase requires a recent sign-in), so nothing is half-deleted.
+ */
+export async function deleteAccount(password?: string): Promise<void> {
+  const { auth } = firebase();
+  const user = auth.currentUser;
+  if (!user) throw new Error('not signed in');
+  if (toUser(user).provider === 'password')
+    await reauthenticateWithCredential(
+      user,
+      EmailAuthProvider.credential(user.email ?? '', password ?? ''),
+    );
+  else await reauthenticateWithPopup(user, new GoogleAuthProvider());
+  await repositoryFor(user.uid).deleteAll();
+  await deleteUser(user);
+  await clearDeviceCopy();
+  location.assign('/');
 }
 
 export function repositoryFor(uid: string): FirestoreRepository {

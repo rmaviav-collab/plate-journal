@@ -50,6 +50,14 @@ export class LocalRepository implements Repository {
     this.write(`day:${day.date}`, day);
   }
 
+  async loadAllDays(): Promise<DayLog[]> {
+    return [...(await this.loadDays(this.dayDates())).values()];
+  }
+
+  async deleteAll(): Promise<void> {
+    this.clear();
+  }
+
   private journalKeys(): string[] {
     const keys: string[] = [];
     for (let i = 0; i < this.storage.length; i++) {

@@ -47,6 +47,8 @@ async function renderWithAi(service: AiService | undefined) {
     kind: 'account',
     label: 'dana@example.com',
     signOut: () => {},
+    provider: 'google',
+    deleteAccount: async () => {},
     ...(service ? { ai: service } : {}),
   };
   render(<App repository={repo} session={session} />);
