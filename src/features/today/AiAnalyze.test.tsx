@@ -163,3 +163,19 @@ describe('AI analysis', () => {
     expect(screen.queryByRole('img', { name: 'התמונה שנבחרה לניתוח' })).toBeNull();
   });
 });
+
+describe('AI review accessibility', () => {
+  it('has no axe violations (structure, names, roles)', async () => {
+    const axe = (await import('axe-core')).default;
+    ai = fakeAi({ ok: true, remaining: 19, ...answer, partial: true });
+    await renderWithAi(ai);
+    await userEvent.type(box(), 'שקשוקה');
+    await userEvent.click(screen.getByRole('button', { name: 'ניתוח AI' }));
+    const review = screen.getByRole('region', { name: /מה זיהיתי/ });
+    // jsdom can't compute colours; contrast is checked in the browser tests.
+    const results = await axe.run(review, { rules: { 'color-contrast': { enabled: false } } });
+    expect(
+      results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+    ).toEqual([]);
+  });
+});

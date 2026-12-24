@@ -97,8 +97,10 @@ export function daySummary(input: SummaryInput): DaySummary {
       text: `נשתו ${formatNumber(waterLiters, 1)} ליטר. בקבוק ליד המחשב או בתיק עוזר לזכור לשתות.`,
     });
 
+  // "Excellent" only on a day within the target, so the headline never contradicts the ideas.
+  const onTarget = eatenShare >= UNDER_EATING_SHARE && eatenShare <= 1.05;
   const headline =
-    wentWell.length >= 4
+    wentWell.length >= 4 && onTarget
       ? 'יום מצוין!'
       : wentWell.length >= 2
         ? 'יום טוב, כל הכבוד'

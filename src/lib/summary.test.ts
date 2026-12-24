@@ -31,6 +31,16 @@ describe('day summary', () => {
     expect(s.headline).not.toMatch(/\d/);
   });
 
+  it('saves "excellent" for a day within the target, so it never contradicts the ideas', () => {
+    const s = summary({
+      totals: nutrients({ kcal: 2100, protein: 80, fiber: 26, sugar: 30, sodium: 1800 }),
+      workoutMinutesToday: 40,
+    });
+    expect(s.wentWell.length).toBeGreaterThanOrEqual(4);
+    expect(s.ideas[0]).toMatch(/עבר את היעד/);
+    expect(s.headline).toBe('יום טוב, כל הכבוד');
+  });
+
   it('never gives more than 3 ideas', () => {
     const s = summary({
       totals: nutrients({ kcal: 1600, sugar: 200, sodium: 5000 }),
