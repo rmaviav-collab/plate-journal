@@ -1,5 +1,5 @@
 # Run by hand (Actions → "App Check for AI" → Run workflow) to switch App Check enforcement for
-# Firebase AI Logic on or off. Needs the "Firebase App Check Admin" role on the deploy service
+# Firebase AI Logic (the "firebaseml.googleapis.com" service) on or off. Needs the "Firebase App Check Admin" role on the deploy service
 # account while it runs; remove the role again afterwards.
 name: App Check for AI
 
@@ -31,10 +31,10 @@ jobs:
           base="https://firebaseappcheck.googleapis.com/v1/projects/plate-journal/services"
           auth="Authorization: Bearer $(gcloud auth print-access-token)"
           echo "== Services before:"; curl -sS -H "$auth" "$base"; echo
-          echo "== Setting firebasevertexai.googleapis.com to $MODE:"
+          echo "== Setting firebaseml.googleapis.com to $MODE:"
           code=$(curl -sS -o out.json -w '%{http_code}' -X PATCH -H "$auth" \
             -H "Content-Type: application/json" \
-            "$base/firebasevertexai.googleapis.com?updateMask=enforcementMode" \
+            "$base/firebaseml.googleapis.com?updateMask=enforcementMode" \
             -d "{\"enforcementMode\":\"$MODE\"}")
           cat out.json; echo; echo "HTTP $code"
           test "$code" = 200
