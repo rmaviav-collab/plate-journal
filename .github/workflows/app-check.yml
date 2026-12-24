@@ -28,9 +28,13 @@ jobs:
         env:
           MODE: ${{ inputs.mode }}
         run: |
-          url="https://firebaseappcheck.googleapis.com/v1/projects/plate-journal/services/firebasevertexai.googleapis.com"
-          token="$(gcloud auth print-access-token)"
-          echo "Before:"; curl -sf -H "Authorization: Bearer $token" "$url"
-          echo "After:"
-          curl -sf -X PATCH -H "Authorization: Bearer $token" -H "Content-Type: application/json" \
-            "$url?updateMask=enforcementMode" -d "{\"enforcementMode\":\"$MODE\"}"
+          base="https://firebaseappcheck.googleapis.com/v1/projects/plate-journal/services"
+          auth="Authorization: Bearer $(gcloud auth print-access-token)"
+          echo "== Services before:"; curl -sS -H "$auth" "$base"; echo
+          echo "== Setting firebasevertexai.googleapis.com to $MODE:"
+          code=$(curl -sS -o out.json -w '%{http_code}' -X PATCH -H "$auth" \
+            -H "Content-Type: application/json" \
+            "$base/firebasevertexai.googleapis.com?updateMask=enforcementMode" \
+            -d "{\"enforcementMode\":\"$MODE\"}")
+          cat out.json; echo; echo "HTTP $code"
+          test "$code" = 200
