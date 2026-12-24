@@ -1,8 +1,8 @@
 .water {
+  /* Bottom corner: never over the header, the banners or the sticky goal bar. */
   position: fixed;
   inset-inline-end: 14px;
-  top: 50%;
-  transform: translateY(-50%);
+  bottom: 20px;
   z-index: 5;
   display: grid;
   justify-items: center;
@@ -55,10 +55,12 @@
   font-size: 18px;
 }
 @media (max-width: 899px) {
+  /* Room at the end of the page, so the bottle never hides the last lines. */
+  body:has(.water) {
+    padding-bottom: 120px;
+  }
   .water {
-    top: auto;
     bottom: 12px;
-    transform: none;
     width: auto;
     grid-template-columns: auto auto auto;
     grid-template-rows: auto auto;
