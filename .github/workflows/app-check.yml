@@ -1,0 +1,36 @@
+# Run by hand (Actions → "App Check for AI" → Run workflow) to switch App Check enforcement for
+# Firebase AI Logic on or off. Needs the "Firebase App Check Admin" role on the deploy service
+# account while it runs; remove the role again afterwards.
+name: App Check for AI
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Enforcement for Firebase AI Logic
+        type: choice
+        options: [UNENFORCED, ENFORCED]
+        default: UNENFORCED
+
+permissions:
+  contents: read
+
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Set enforcement
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          url="https://firebaseappcheck.googleapis.com/v1/projects/plate-journal/services/firebasevertexai.googleapis.com"
+          token="$(gcloud auth print-access-token)"
+          echo "Before:"; curl -sf -H "Authorization: Bearer $token" "$url"
+          echo "After:"
+          curl -sf -X PATCH -H "Authorization: Bearer $token" -H "Content-Type: application/json" \
+            "$url?updateMask=enforcementMode" -d "{\"enforcementMode\":\"$MODE\"}"
